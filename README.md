@@ -66,16 +66,19 @@ Paste:
 
 ```ini
 [Unit]
-Description=Connect iSCSI Target, Mount Device, Start Service
-After=network.target
+Description=Connect iSCSI Target, Mount Device, Start Plex
+After=network-online.target iscsid.service
+Wants=network-online.target iscsid.service
 
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/usr/local/bin/connect_iscsi.sh
+TimeoutStartSec=120
 RemainAfterExit=yes
 
 [Install]
 WantedBy=multi-user.target
+
 ```
 
 ---
@@ -107,17 +110,25 @@ MOUNT_FORMAT="exfat"
 
 ### 5. Logging
 
-All script output is logged to `/var/log/ConnectISCSID.log`.
+All script output is logged in `sudo systemctl status connect_iscsi.service`.
 
 
 
 #### Example Log Output
 ```bash
-RunTime - 11-23-2025 11:10:03S - Log file updated
-|✓| Target iqn.2025-11.net.poopoo:truenas:iqn.2025-11.net.poopoo:media is already connected!
-|✓| Already Mounted at /mnt/Media
-|↺| plexmediaserver is running, restarting...
-|✓| plexmediaserver restarted!
+● connect_iscsi.service - Connect iSCSI Target, Mount Device, Start Plex
+     Loaded: loaded (/etc/systemd/system/connect_iscsi.service; enabled; preset: enabled)
+     Active: active (exited) since Sun 2025-11-23 12:38:52 UTC; 5s ago
+    Process: 10496 ExecStart=/usr/local/bin/connect_iscsid.sh (code=exited, status=0/SUCCESS)
+   Main PID: 10496 (code=exited, status=0/SUCCESS)
+        CPU: 21ms
+
+Nov 23 12:38:52 hostname systemd[1]: Started connect_iscsi.service - Connect iSCSI Target, Mount Device, Start Plex.
+Nov 23 12:38:52 hostname connect_iscsid.sh[10496]: |✓| Target iqn.2025-11.net.poopoo:pee:iqn.2025-11.net.poopoo>
+Nov 23 12:38:52 athostnamehena connect_iscsid.sh[10496]: |✓| Target iqn.2025-11.net.poopoo:pee:iqn.2025-11.net.poopoo>
+Nov 23 12:38:52 hostname connect_iscsid.sh[10496]: |✓| Already Mounted at /mnt/media
+Nov 23 12:38:52 athhostnameena connect_iscsid.sh[10496]: |↺| plexmediaserver is running, restarting...
+Nov 23 12:38:52 hostname connect_iscsid.sh[10496]: |✓| plexmediaserver restarted!
 ```
 
 
